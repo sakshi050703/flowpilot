@@ -1,9 +1,11 @@
 import js from '@eslint/js';
+import react from 'eslint-plugin-react';
 
 export default [
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx,mjs}'],
+    plugins: { react },
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',
@@ -23,6 +25,8 @@ export default [
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'react/jsx-uses-vars': 'error',
+      'react/jsx-uses-react': 'off',
     },
   },
   { ignores: ['.next/**', 'node_modules/**'] },

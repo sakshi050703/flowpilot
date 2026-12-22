@@ -5,7 +5,7 @@ early rather than at the end. Hours are for a focused developer with AI help.
 
 | # | Step | Done when | Hours |
 | --- | --- | --- | --- |
-| 0 | Skeleton, env, CI, health route | `npm run lint && npm run test` green in CI | 0.5 |
+| 0 | Skeleton, env, CI, health route | `npm run lint && npm run test` green in CI (commit the generated `package-lock.json`, then switch CI to `npm ci`) | 0.5 |
 | 1 | Mongo models + plan rules | plans tests pass | 0.5 |
 | 2 | Auth: signup, login, refresh rotation, logout, forgot/reset, roles | can sign up, refresh twice, log out, and a reused token is rejected | 4 |
 | 3 | Billing: provider interface, checkout, webhook verify + sync, plan limits, downgrade | mock payment flips plan; replaying the webhook changes nothing | 4 |

@@ -50,13 +50,18 @@ Run checks the same way CI does:
 
 ```bash
 npm run lint
-npm run test
+npm run test      # 56 unit and integration tests, no database needed
+npm run e2e --workspace apps/api   # optional: full flow against an in-memory MongoDB + a real site
 ```
+
+`npm run e2e` starts an in-memory MongoDB, signs up a user, rotates and reuses refresh tokens,
+pays in mock mode, adds a real website, runs a real audit and checks the report and AI
+suggestions. It needs internet access for the crawl and downloads a mongod binary on first run.
 
 Seed the demo data (one paid user, two real websites, one completed audit):
 
 ```bash
-npm run seed --workspace apps/api   # TODO(step 9)
+npm run seed --workspace apps/api   # TODO(step 9), not written yet
 ```
 
 ## Demo account
@@ -67,6 +72,20 @@ npm run seed --workspace apps/api   # TODO(step 9)
 | Email | TODO |
 | Password | TODO |
 | Payment | mock provider: press "Pay" on the checkout screen (no card) |
+
+## What works today
+
+- Auth: signup, login, refresh rotation with reuse detection, revocable logout, forgot/reset
+  password (email mocked), roles, admin disable.
+- Billing: plans, HMAC-signed mock checkout, webhook with signature verification, replay-safe
+  event log, server-side plan limits, downgrade that pauses instead of deletes.
+- Audits: URL validation (format, DNS, live request), crawl of homepage + up to 5 pages with
+  robots.txt respected, 13 checks, weighted category and overall scores, stored JSON report.
+- Jobs: one-minute cron tick, per-plan intervals, run keys (one run per website per slot),
+  retry with backoff, stale-run recovery, run history rows.
+- AI: suggestions generated from the stored report only, Pro/Business only, mock provider when
+  no key is set.
+- Not built yet: the dashboard screens, deployment, the screen recording.
 
 ## Screens
 

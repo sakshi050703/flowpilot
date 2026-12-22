@@ -1,12 +1,72 @@
 import { Router } from 'express';
+import { User } from '../data/models/User.js';
+import { Website } from '../data/models/Website.js';
+import { AuditRun } from '../data/models/AuditRun.js';
+import { RefreshToken } from '../data/models/RefreshToken.js';
+import { notFound, badRequest } from '../lib/httpError.js';
 
-// STEP 7 in BUILD_ORDER.md.
 export const adminRouter = Router();
 
-const todo = (step) => (_req, res) =>
-  res.status(501).json({ error: { code: 'not_implemented', message: `TODO: ${step}` } });
+adminRouter.get('/users', async (req, res, next) => {
+  try {
+    const limit = Math.min(Number(req.query.limit ?? 50), 100);
+    const users = await User.find().sort({ createdAt: -1 }).limit(limit).lean();
+    const rows = await Promise.all(
+      users.map(async (user) => ({
+        id: String(user._id),
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        plan: user.plan,
+        disabled: user.disabled,
+        createdAt: user.createdAt,
+        websiteCount: await Website.countDocuments({ userId: user._id }),
+        lastRunAt: (await AuditRun.findOne({ userId: user._id }).sort({ createdAt: -1 }).select('createdAt').lean())
+          ?.createdAt ?? null,
+      })),
+    );
+    res.json({ users: rows });
+  } catch (error) {
+    next(error);
+  }
+});
 
-adminRouter.get('/users', todo('admin: list users with plan, website count, last run'));
-adminRouter.post('/users/:id/disable', todo('admin: disable an account and revoke its refresh tokens'));
-adminRouter.post('/users/:id/enable', todo('admin: re-enable an account'));
-adminRouter.get('/runs', todo('admin: recent runs across all users'));
+adminRouter.post('/users/:id/disable', async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) throw notFound('User not found');
+    if (String(user._id) === req.auth.sub) throw badRequest('You cannot disable your own admin account');
+    user.disabled = true;
+    await user.save();
+    await RefreshToken.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
+    res.json({ ok: true, disabled: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+adminRouter.post('/users/:id/enable', async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) throw notFound('User not found');
+    user.disabled = false;
+    await user.save();
+    res.json({ ok: true, disabled: false });
+  } catch (error) {
+    next(error);
+  }
+});
+
+adminRouter.get('/runs', async (req, res, next) => {
+  try {
+    const limit = Math.min(Number(req.query.limit ?? 50), 100);
+    const runs = await AuditRun.find()
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .select('websiteId userId status attempt createdAt finishedAt failureReason report.overallScore')
+      .lean();
+    res.json({ runs });
+  } catch (error) {
+    next(error);
+  }
+});

@@ -1,6 +1,155 @@
-// STEP 6. The model only ever sees the saved report JSON, never raw HTML.
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
+
 export const SUGGESTION_PROMPT_VERSION = 'v1';
 
-export async function generateSuggestions(_report) {
-  throw new Error('TODO: generateSuggestions not implemented yet');
+// The model only sees the saved report, never raw HTML. That is a requirement in
+// the PDF and it keeps the prompt small and cheap.
+export function buildPrompt(report) {
+  const failed = report.checks.filter((check) => !check.passed);
+  const summary = {
+    overallScore: report.overallScore,
+    categories: report.categories,
+    failingChecks: failed.map((check) => ({
+      id: check.id,
+      label: check.label,
+      category: check.category,
+      detail: check.detail,
+    })),
+  };
+
+  return [
+    {
+      role: 'system',
+      content:
+        'You are a website performance and SEO consultant. You receive a JSON audit report. ' +
+        'Return ONLY valid JSON: {"items":[{"area":"seo|speed|accessibility|content","priority":"high|medium|low","title":"short imperative title","why":"one sentence","action":"one concrete step"}]}. ' +
+        'Give at most 6 items, ordered by impact. No markdown, no commentary.',
+    },
+    {
+      role: 'user',
+      content: `Audit report (prompt ${SUGGESTION_PROMPT_VERSION}):\n${JSON.stringify(summary)}`,
+    },
+  ];
+}
+
+export function parseSuggestions(rawText) {
+  if (typeof rawText !== 'string' || rawText.trim() === '') {
+    throw new Error('AI returned an empty response');
+  }
+  let text = rawText.trim();
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) text = fenced[1].trim();
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) throw new Error('AI response did not contain JSON');
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text.slice(start, end + 1));
+  } catch (error) {
+    throw new Error(`AI response was not valid JSON: ${error.message}`);
+  }
+
+  const items = Array.isArray(parsed.items) ? parsed.items : [];
+  const clean = items
+    .filter((item) => item && typeof item.title === 'string' && item.title.trim() !== '')
+    .slice(0, 6)
+    .map((item) => ({
+      area: ['seo', 'speed', 'accessibility', 'content'].includes(item.area) ? item.area : 'content',
+      priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
+      title: item.title.trim().slice(0, 120),
+      why: String(item.why ?? '').trim().slice(0, 240),
+      action: String(item.action ?? '').trim().slice(0, 240),
+    }));
+
+  if (clean.length === 0) throw new Error('AI response contained no usable suggestions');
+  return clean;
+}
+
+// Deterministic fallback so the demo works with no API key at all. It is clearly
+// labelled as a mock in the stored suggestion record and in DECISIONS.md.
+export function mockSuggestions(report) {
+  const failing = report.checks.filter((check) => !check.passed);
+  if (failing.length === 0) {
+    return [
+      {
+        area: 'content',
+        priority: 'low',
+        title: 'Keep publishing fresh content',
+        why: 'Every check passed, so the next gain comes from content, not fixes.',
+        action: 'Add one new page or post this month and re-run the audit.',
+      },
+    ];
+  }
+  return failing.slice(0, 6).map((check) => ({
+    area: check.category === 'performance' ? 'speed' : check.category,
+    priority: check.weight >= 2 ? 'high' : 'medium',
+    title: `Fix: ${check.label}`,
+    why: check.detail,
+    action: `Address "${check.label.toLowerCase()}" on the homepage, then re-run the audit to confirm the score moves.`,
+  }));
+}
+
+async function callOpenRouter(messages, { apiKey, model, fetchImpl = fetch }) {
+  const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${apiKey}`,
+      'http-referer': env.apiBaseUrl,
+      'x-title': 'FlowPilot audit',
+    },
+    body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 800 }),
+  });
+  if (response.status === 429 || response.status >= 500) {
+    const error = new Error(`AI provider returned ${response.status}`);
+    error.retryable = true;
+    throw error;
+  }
+  if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
+  const body = await response.json();
+  return body.choices?.[0]?.message?.content ?? '';
+}
+
+export async function generateSuggestions(report, options = {}) {
+  const provider = options.provider ?? env.ai.provider;
+  const attempts = options.attempts ?? 2;
+  const apiKey = options.apiKey ?? env.ai.apiKey;
+  const model = options.model ?? env.ai.model;
+
+  if (provider === 'mock' || !apiKey) {
+    if (provider !== 'mock') logger.warn('AI key missing, falling back to mock suggestions');
+    return {
+      provider: 'mock',
+      model: 'deterministic',
+      generatedAt: new Date(),
+      items: mockSuggestions(report),
+      raw: null,
+    };
+  }
+
+  const messages = buildPrompt(report);
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const raw = await callOpenRouter(messages, {
+        apiKey,
+        model,
+        fetchImpl: options.fetchImpl,
+      });
+      return {
+        provider,
+        model,
+        generatedAt: new Date(),
+        items: parseSuggestions(raw),
+        raw: raw.slice(0, 4000),
+      };
+    } catch (error) {
+      lastError = error;
+      if (!error.retryable || attempt === attempts) break;
+      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+    }
+  }
+  throw lastError ?? new Error('AI suggestions failed');
 }

@@ -22,7 +22,10 @@ export const env = {
   },
   billing: {
     provider: process.env.BILLING_PROVIDER ?? 'mock',
-    webhookSecret: process.env.BILLING_WEBHOOK_SECRET ?? '',
+    // Fail closed in production: an unset secret makes every webhook verify fail.
+    webhookSecret:
+      process.env.BILLING_WEBHOOK_SECRET ??
+      ((process.env.NODE_ENV ?? 'development') === 'production' ? '' : 'dev-only-webhook-secret'),
     keyId: process.env.BILLING_KEY_ID ?? '',
     keySecret: process.env.BILLING_KEY_SECRET ?? '',
   },

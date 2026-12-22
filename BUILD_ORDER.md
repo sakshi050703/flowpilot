@@ -7,16 +7,17 @@ early rather than at the end. Hours are for a focused developer with AI help.
 | --- | --- | --- | --- |
 | 0 | Skeleton, env, CI, health route | `npm run lint && npm run test` green in CI (commit the generated `package-lock.json`, then switch CI to `npm ci`) | 0.5 |
 | 1 | Mongo models + plan rules | plans tests pass | 0.5 |
-| 2 | Auth: signup, login, refresh rotation, logout, forgot/reset, roles | can sign up, refresh twice, log out, and a reused token is rejected | 4 |
-| 3 | Billing: provider interface, checkout, webhook verify + sync, plan limits, downgrade | mock payment flips plan; replaying the webhook changes nothing | 4 |
-| 4 | URL validation + crawler + checks + scoring | two real sites audited, report saved, a dead domain rejected | 5 |
-| 5 | Scheduler + run keys + retries + run history | duplicate tick creates one run; killed run is retried once | 2.5 |
-| 6 | AI suggestions from saved report | suggestions stored for Pro, hidden for Free | 1.5 |
-| 7 | Dashboard screens and states | full click-through works on mobile width | 5 |
-| 8 | Deploy + env wiring + test account + seed | live URL works from a clean browser | 2.5 |
-| 9 | Docs + screen recording | README/DECISIONS/SECURITY final, 2-4 min video | 3 |
+| 2 | Auth: signup, login, refresh rotation, logout, forgot/reset, roles | DONE - 10 tests | 4 |
+| 3 | Billing: provider interface, checkout, webhook verify + sync, plan limits, downgrade | DONE - 9 tests | 4 |
+| 4 | URL validation + crawler + checks + scoring | DONE - 9 tests + live site via e2e | 5 |
+| 5 | Scheduler + run keys + retries + run history | DONE - 9 tests | 2.5 |
+| 6 | AI suggestions from saved report | DONE - 6 tests, mock + OpenRouter adapter | 1.5 |
+| 7 | Dashboard screens and states | NEXT - stubs only | 5 |
+| 8 | Deploy + env wiring + test account + seed | NEXT - config ready, nothing deployed | 2.5 |
+| 9 | Docs + screen recording | docs drafted; video is hers | 3 |
 
 Total: about 28 hours of focused work, plus the recording and the reading time.
+Steps 0-6 are done (backend complete and tested). Steps 7-9 remain: UI, deploy, video.
 
 ## Two-day schedule (if she goes ahead)
 

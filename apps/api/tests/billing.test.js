@@ -107,7 +107,7 @@ test('the free plan is enforced on the server when adding a website', async () =
     users: [USER],
     websites: [{ _id: 'w1', userId: USER._id, createdAt: '2026-01-01T00:00:00Z' }],
   });
-  await assert.rejects(() => assertCanAddWebsite(store, USER._id), /allows 1 website/);
+  await assert.rejects(() => assertCanAddWebsite(store, USER._id), /allows 1 website\./);
 
   await postEvent(store, event());
   const allowed = await assertCanAddWebsite(store, USER._id);

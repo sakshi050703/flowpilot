@@ -199,10 +199,11 @@ export async function assertCanAddWebsite(store, userId) {
   const plan = subscription?.plan ?? 'free';
   const websites = await store.listWebsitesByUserId(userId);
   const activeCount = websites.filter((site) => site.status !== 'deleted').length;
-  if (activeCount >= getPlan(plan).maxWebsites) {
+  const limit = getPlan(plan).maxWebsites;
+  if (activeCount >= limit) {
     throw planLimit(
-      `${getPlan(plan).name} plan allows ${getPlan(plan).maxWebsites} website(s). Upgrade to add more`,
-      { plan, limit: getPlan(plan).maxWebsites, current: activeCount },
+      `The ${getPlan(plan).name} plan allows ${limit} website${limit === 1 ? '' : 's'}. Upgrade to add more.`,
+      { plan, limit, current: activeCount },
     );
   }
   return { plan, activeCount };

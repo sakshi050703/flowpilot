@@ -110,7 +110,7 @@ export async function signup(store, { email, password, name, userAgent, ip }) {
     email: cleanEmail,
     passwordHash: await hashPassword(password),
     name: typeof name === 'string' ? name.trim().slice(0, 80) : undefined,
-    role: 'user',
+    role: env.adminEmails.includes(cleanEmail) ? 'admin' : 'user',
   });
 
   const session = await issueSession(store, user, { userAgent, ip });

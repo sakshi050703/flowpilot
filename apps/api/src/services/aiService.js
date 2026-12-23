@@ -69,6 +69,25 @@ export function parseSuggestions(rawText) {
 
 // Deterministic fallback so the demo works with no API key at all. It is clearly
 // labelled as a mock in the stored suggestion record and in DECISIONS.md.
+const MOCK_ADVICE = {
+  https: ['speed', 'Serve the site over HTTPS', 'Browsers mark plain HTTP as not secure and some features will not work.'],
+  status: ['speed', 'Fix the homepage response', 'The homepage did not return a success status, so nothing else could be measured properly.'],
+  response_time: ['speed', 'Make the homepage answer faster', 'Slow first response loses visitors before the page even renders.'],
+  page_size: ['speed', 'Shrink the homepage HTML', 'A large document delays the first paint on mobile connections.'],
+  title: ['seo', 'Write a proper page title', 'Search results and browser tabs show the title, so it has to name the business.'],
+  meta_description: ['seo', 'Add a meta description', 'Search engines use it as the snippet under the link.'],
+  internal_links: ['seo', 'Fix the broken internal links', 'Crawlers follow internal links, and dead ends stop them reaching your pages.'],
+  robots_txt: ['seo', 'Add a robots.txt', 'Without one you cannot point crawlers at your sitemap or keep them out of admin pages.'],
+  sitemap_xml: ['seo', 'Add a sitemap.xml', 'A sitemap tells search engines which pages exist and when they changed.'],
+  structured_data: ['seo', 'Add schema.org data', 'Structured data is what lets search results show ratings, prices and opening hours.'],
+  h1: ['content', 'Use one H1 per page', 'A single clear H1 tells both readers and search engines what the page is about.'],
+  headings: ['content', 'Keep heading levels in order', 'Skipping from H1 to H3 makes the page harder to scan and to read out loud.'],
+  image_alt: ['accessibility', 'Write alt text for the images', 'Screen readers read alt text, and search engines index it.'],
+};
+
+// Deterministic fallback so the demo works with no API key at all. It reads the
+// failing checks and says what to do in plain words; the stored record marks the
+// provider as mock so nobody mistakes it for a model answer.
 export function mockSuggestions(report) {
   const failing = report.checks.filter((check) => !check.passed);
   if (failing.length === 0) {
@@ -76,19 +95,22 @@ export function mockSuggestions(report) {
       {
         area: 'content',
         priority: 'low',
-        title: 'Keep publishing fresh content',
-        why: 'Every check passed, so the next gain comes from content, not fixes.',
-        action: 'Add one new page or post this month and re-run the audit.',
+        title: 'Nothing broken, so work on content',
+        why: 'Every check passed on this run.',
+        action: 'Add one new page this month and run the audit again to keep the score honest.',
       },
     ];
   }
-  return failing.slice(0, 6).map((check) => ({
-    area: check.category === 'performance' ? 'speed' : check.category,
-    priority: check.weight >= 2 ? 'high' : 'medium',
-    title: `Fix: ${check.label}`,
-    why: check.detail,
-    action: `Address "${check.label.toLowerCase()}" on the homepage, then re-run the audit to confirm the score moves.`,
-  }));
+  return failing.slice(0, 6).map((check) => {
+    const [area, title, why] = MOCK_ADVICE[check.id] ?? ['content', `Fix ${check.label.toLowerCase()}`, check.detail];
+    return {
+      area,
+      priority: check.weight >= 2 ? 'high' : 'medium',
+      title,
+      why: `${why} ${check.detail}.`,
+      action: 'Make the change, then run the audit again and watch this check turn green.',
+    };
+  });
 }
 
 async function callGemini(messages, { apiKey, model, fetchImpl = fetch }) {

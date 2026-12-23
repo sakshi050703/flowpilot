@@ -47,8 +47,9 @@ test('unknown areas and priorities are normalised', () => {
 test('the mock provider turns failed checks into suggestions', async () => {
   const items = mockSuggestions(REPORT);
   assert.equal(items.length, 2);
-  assert.match(items[0].title, /Meta description/);
+  assert.match(items[0].title, /meta description/i);
   assert.equal(items[0].priority, 'high');
+  assert.match(items[0].why, /No meta description found/);
 
   const result = await generateSuggestions(REPORT, { provider: 'mock' });
   assert.equal(result.provider, 'mock');

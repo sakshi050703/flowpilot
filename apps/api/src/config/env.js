@@ -53,4 +53,9 @@ export const env = {
   },
   cronEnabled: (process.env.CRON_ENABLED ?? 'true') !== 'false',
   cronSecret: process.env.CRON_SECRET ?? '',
+  // Comma separated. Accounts signing up with these addresses get the admin role.
+  adminEmails: (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean),
 };

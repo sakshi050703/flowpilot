@@ -7,7 +7,7 @@ import { apiFetch } from '../../lib/api';
 import { useSession } from '../../lib/useSession';
 import { Nav } from '../../components/Nav';
 import { StateBlock } from '../../components/StateBlock';
-import { relativeTime } from '../../lib/format';
+import { plural, relativeTime } from '../../lib/format';
 
 export default function DashboardPage() {
   const { user, loading } = useSession();
@@ -37,7 +37,7 @@ export default function DashboardPage() {
           <div>
             <h1 className="text-2xl font-semibold">Dashboard</h1>
             <p className="text-sm text-slate-600">
-              {data ? `${data.websites.length} website(s) on the ${data.plan} plan` : 'Loading your sites'}
+              {data ? `${plural(data.websites.length, 'website')} on the ${data.plan} plan` : 'Loading your sites'}
             </p>
           </div>
           <Link className="rounded bg-brand px-4 py-2 text-white" href="/websites">
@@ -53,8 +53,8 @@ export default function DashboardPage() {
         ) : null}
 
         {data && data.websites.length > 0 ? (
-          <div className="overflow-hidden rounded border border-slate-200 bg-white">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded border border-slate-200 bg-white">
+            <table className="w-full min-w-[520px] text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-2">Website</th>
@@ -74,7 +74,7 @@ export default function DashboardPage() {
                       <div className="text-xs text-slate-500">{site.url}</div>
                     </td>
                     <td className="px-4 py-2">{site.lastScore ?? '-'}</td>
-                    <td className="px-4 py-2">{site.lastRunAt ? relativeTime(site.lastRunAt) : 'not yet'}</td>
+                    <td className="whitespace-nowrap px-4 py-2">{site.lastRunAt ? relativeTime(site.lastRunAt) : 'not yet'}</td>
                     <td className="px-4 py-2">{site.scheduleMinutes} min</td>
                     <td className="px-4 py-2">{site.status}</td>
                   </tr>

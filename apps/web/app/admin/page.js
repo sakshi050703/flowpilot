@@ -51,8 +51,8 @@ export default function AdminPage() {
         {error ? <StateBlock state="error" message={error} onRetry={load} /> : null}
         {!users && !error ? <StateBlock state="loading" /> : null}
         {users ? (
-          <div className="overflow-hidden rounded border border-slate-200 bg-white">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded border border-slate-200 bg-white">
+            <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-2">User</th>
@@ -70,9 +70,9 @@ export default function AdminPage() {
                       {account.email}
                       <div className="text-xs text-slate-500">{account.role}</div>
                     </td>
-                    <td className="px-4 py-2">{account.plan}</td>
+                    <td className="px-4 py-2 capitalize">{account.plan}</td>
                     <td className="px-4 py-2">{account.websiteCount}</td>
-                    <td className="px-4 py-2">{account.lastRunAt ? relativeTime(account.lastRunAt) : 'never'}</td>
+                    <td className="whitespace-nowrap px-4 py-2">{account.lastRunAt ? relativeTime(account.lastRunAt) : 'never'}</td>
                     <td className="px-4 py-2">{account.disabled ? 'disabled' : 'active'}</td>
                     <td className="px-4 py-2">
                       <button type="button" className="rounded border px-3 py-1 text-xs" onClick={() => toggle(account)}>

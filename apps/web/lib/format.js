@@ -1,3 +1,7 @@
+export function plural(count, word) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`;
+}
+
 export function scoreBand(score) {
   if (!Number.isFinite(score)) return 'unknown';
   if (score >= 90) return 'excellent';

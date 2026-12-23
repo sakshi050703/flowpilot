@@ -6,6 +6,7 @@ import { apiFetch } from '../../lib/api';
 import { useSession } from '../../lib/useSession';
 import { Nav } from '../../components/Nav';
 import { StateBlock } from '../../components/StateBlock';
+import { plural } from '../../lib/format';
 
 const PLAN_COPY = {
   free: ['Free', 'One website, daily audits, report only.'],
@@ -85,7 +86,7 @@ export default function BillingPage() {
         {error ? <StateBlock state="error" message={error} onRetry={load} /> : null}
         {subscription ? (
           <p className="text-sm text-slate-600">
-            Current plan: <strong>{subscription.plan}</strong> ({subscription.status})
+            Current plan: <strong>{PLAN_COPY[subscription.plan]?.[0] ?? subscription.plan}</strong> ({subscription.status})
             {subscription.periodEnd ? ` until ${new Date(subscription.periodEnd).toLocaleDateString()}` : ''}.
             Payments run through a mock gateway, so no card is needed and nothing is charged.
           </p>
@@ -102,7 +103,7 @@ export default function BillingPage() {
                   <h2 className="font-medium">{name}</h2>
                   <p className="mt-1 text-sm text-slate-600">{copy}</p>
                   <p className="mt-2 text-sm text-slate-500">
-                    {plan.maxWebsites === null ? 'Unlimited websites' : `${plan.maxWebsites} website(s)`}
+                    {plan.maxWebsites === null ? 'Unlimited websites' : plural(plan.maxWebsites, 'website')}
                   </p>
                 </div>
                 <button

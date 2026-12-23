@@ -9,6 +9,7 @@ import { websitesRouter } from './routes/websites.js';
 import { auditsRouter } from './routes/audits.js';
 import { billingRouter } from './routes/billing.js';
 import { adminRouter } from './routes/admin.js';
+import { cronRouter } from './routes/cron.js';
 import { requireAuth, requireAdmin } from './middleware/auth.js';
 import { notFoundHandler, errorHandler } from './middleware/error.js';
 
@@ -23,6 +24,7 @@ export function createApp() {
 
   app.use('/health', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/cron', cronRouter);
   app.use('/api/billing', billingRouter);
   app.use('/api/websites', requireAuth, websitesRouter);
   app.use('/api', requireAuth, auditsRouter);

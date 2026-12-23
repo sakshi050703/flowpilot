@@ -5,7 +5,6 @@ import { mongoAuditStore } from '../services/auditStore.js';
 import { mongoBillingStore } from '../services/billingStore.js';
 import { enqueueRun, processRun } from '../services/auditQueue.js';
 import { generateSuggestions } from '../services/aiService.js';
-import { logger } from '../lib/logger.js';
 import { notFound, forbidden } from '../lib/httpError.js';
 
 export const auditsRouter = Router();
@@ -32,15 +31,17 @@ auditsRouter.post('/websites/:id/runs', async (req, res, next) => {
       trigger: 'manual',
     });
 
-    if (enqueued) {
-      // Fire and forget: the request returns immediately, the crawl happens off
-      // the request path. Failures are recorded on the run row.
-      processRun(mongoAuditStore, run._id, { generateSuggestionsFn: generateSuggestions }).catch((error) =>
-        logger.error('manual run failed unexpectedly', { runId: String(run._id), message: error.message }),
-      );
+    if (!enqueued) {
+      return res.status(200).json({ runId: String(run._id), alreadyQueued: true });
     }
 
-    res.status(202).json({ runId: String(run._id), alreadyQueued: !enqueued });
+    // Runs inline: serverless hosts stop the process after the response, so a
+    // fire-and-forget crawl would be killed half way. A single site audit fits
+    // inside the function budget.
+    const result = await processRun(mongoAuditStore, run._id, {
+      generateSuggestionsFn: generateSuggestions,
+    });
+    res.status(202).json({ runId: String(run._id), status: result.status, reason: result.reason });
   } catch (error) {
     next(error);
   }

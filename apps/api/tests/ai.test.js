@@ -78,3 +78,29 @@ test('a rate-limited provider is retried once and then succeeds', async () => {
   assert.equal(result.items.length, 1);
   assert.equal(result.provider, 'openrouter');
 });
+
+test('the gemini adapter sends the report and parses its reply', async () => {
+  let seenUrl = '';
+  let seenBody = null;
+  const fetchImpl = async (url, init) => {
+    seenUrl = url;
+    seenBody = JSON.parse(init.body);
+    return {
+      status: 200,
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: '{"items":[{"area":"speed","priority":"high","title":"Compress images","why":"page is heavy","action":"use webp"}]}' }] } }],
+      }),
+    };
+  };
+  const result = await generateSuggestions(REPORT, {
+    provider: 'gemini',
+    apiKey: 'test-key',
+    model: 'gemini-2.0-flash',
+    fetchImpl,
+  });
+  assert.match(seenUrl, /generativelanguage\.googleapis\.com.*gemini-2\.0-flash/);
+  assert.ok(seenBody.systemInstruction.parts[0].text.includes('JSON'));
+  assert.match(seenBody.contents[0].parts[0].text, /overallScore/);
+  assert.equal(result.items[0].title, 'Compress images');
+});

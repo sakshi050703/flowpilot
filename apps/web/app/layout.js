@@ -2,7 +2,7 @@ import './globals.css';
 
 export const metadata = {
   title: 'FlowPilot',
-  description: 'Website audit SaaS: scheduled audits, scored reports and AI suggestions.',
+  description: 'Scheduled website audits with scored reports and AI suggestions.',
 };
 
 export default function RootLayout({ children }) {

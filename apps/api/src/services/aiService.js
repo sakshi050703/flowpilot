@@ -91,6 +91,30 @@ export function mockSuggestions(report) {
   }));
 }
 
+async function callGemini(messages, { apiKey, model, fetchImpl = fetch }) {
+  const [system, user] = messages;
+  const response = await fetchImpl(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system.content }] },
+        contents: [{ role: 'user', parts: [{ text: user.content }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 900, responseMimeType: 'application/json' },
+      }),
+    },
+  );
+  if (response.status === 429 || response.status >= 500) {
+    const error = new Error(`AI provider returned ${response.status}`);
+    error.retryable = true;
+    throw error;
+  }
+  if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
+  const body = await response.json();
+  return body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
+}
+
 async function callOpenRouter(messages, { apiKey, model, fetchImpl = fetch }) {
   const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -133,7 +157,8 @@ export async function generateSuggestions(report, options = {}) {
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const raw = await callOpenRouter(messages, {
+      const call = provider === 'gemini' ? callGemini : callOpenRouter;
+      const raw = await call(messages, {
         apiKey,
         model,
         fetchImpl: options.fetchImpl,

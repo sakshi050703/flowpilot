@@ -1,5 +1,15 @@
 import 'dotenv/config';
 
+function buildMongoUri() {
+  if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
+  const user = process.env.MONGODB_USER;
+  const password = process.env.MONGODB_PASSWORD;
+  const host = process.env.MONGODB_HOST;
+  if (!user || !password || !host) return undefined;
+  const db = process.env.MONGODB_DB ?? 'flowpilot';
+  return `mongodb+srv://${user}:${encodeURIComponent(password)}@${host}/${db}?retryWrites=true&w=majority`;
+}
+
 function required(name, fallback) {
   const value = process.env[name] ?? fallback;
   if (value === undefined || value === '') {
@@ -13,7 +23,7 @@ export const env = {
   port: Number(process.env.PORT ?? 4000),
   webOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:3000',
   apiBaseUrl: process.env.API_BASE_URL ?? 'http://localhost:4000',
-  mongoUri: required('MONGODB_URI', 'mongodb://127.0.0.1:27017/flowpilot'),
+  mongoUri: buildMongoUri() ?? required('MONGODB_URI', 'mongodb://127.0.0.1:27017/flowpilot'),
   jwt: {
     accessSecret: required('JWT_ACCESS_SECRET', 'dev-only-access-secret-change-me'),
     refreshSecret: required('JWT_REFRESH_SECRET', 'dev-only-refresh-secret-change-me'),
@@ -42,4 +52,5 @@ export const env = {
       'FlowPilotAuditBot/0.1 (+https://github.com/your-handle/flowpilot)',
   },
   cronEnabled: (process.env.CRON_ENABLED ?? 'true') !== 'false',
+  cronSecret: process.env.CRON_SECRET ?? '',
 };

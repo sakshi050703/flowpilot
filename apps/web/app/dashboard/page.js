@@ -54,14 +54,14 @@ export default function DashboardPage() {
 
         {data && data.websites.length > 0 ? (
           <div className="overflow-x-auto rounded border border-slate-200 bg-white">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="w-full min-w-0 sm:min-w-[520px] text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-2">Website</th>
                   <th className="px-4 py-2">Score</th>
                   <th className="px-4 py-2">Last run</th>
-                  <th className="px-4 py-2">Schedule</th>
-                  <th className="px-4 py-2">Status</th>
+                  <th className="hidden px-4 py-2 sm:table-cell">Schedule</th>
+                  <th className="hidden px-4 py-2 sm:table-cell">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -75,8 +75,8 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-4 py-2">{site.lastScore ?? '-'}</td>
                     <td className="whitespace-nowrap px-4 py-2">{site.lastRunAt ? relativeTime(site.lastRunAt) : 'not yet'}</td>
-                    <td className="px-4 py-2">{site.scheduleMinutes} min</td>
-                    <td className="px-4 py-2">{site.status}</td>
+                    <td className="hidden px-4 py-2 sm:table-cell">{site.scheduleMinutes} min</td>
+                    <td className="hidden px-4 py-2 sm:table-cell">{site.status}</td>
                   </tr>
                 ))}
               </tbody>

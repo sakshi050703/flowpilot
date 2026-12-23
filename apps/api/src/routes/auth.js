@@ -14,8 +14,12 @@ import { sendEmail } from '../lib/mockEmail.js';
 import { requireAuth } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { badRequest } from '../lib/httpError.js';
+import { requireDb } from '../middleware/ensureDb.js';
 
 export const authRouter = Router();
+
+// Every route below touches MongoDB, so the connection is ensured per request.
+authRouter.use(requireDb);
 
 const REFRESH_COOKIE = 'fp_refresh';
 const cookieOptions = {

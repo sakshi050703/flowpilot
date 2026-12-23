@@ -6,8 +6,12 @@ import { mongoBillingStore } from '../services/billingStore.js';
 import { enqueueRun, processRun } from '../services/auditQueue.js';
 import { generateSuggestions } from '../services/aiService.js';
 import { notFound, forbidden } from '../lib/httpError.js';
+import { requireDb } from '../middleware/ensureDb.js';
 
 export const auditsRouter = Router();
+
+// Every route below touches MongoDB, so the connection is ensured per request.
+auditsRouter.use(requireDb);
 
 async function ownedWebsite(userId, websiteId) {
   const website = await Website.findById(websiteId).lean();

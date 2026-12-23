@@ -7,8 +7,12 @@ import { assertCanAddWebsite } from '../services/billingService.js';
 import { mongoBillingStore } from '../services/billingStore.js';
 import { normalizeScheduleMinutes } from '../domain/plans.js';
 import { badRequest, conflict, notFound, forbidden } from '../lib/httpError.js';
+import { requireDb } from '../middleware/ensureDb.js';
 
 export const websitesRouter = Router();
+
+// Every route below touches MongoDB, so the connection is ensured per request.
+websitesRouter.use(requireDb);
 
 async function planFor(userId) {
   const subscription = await mongoBillingStore.findSubscriptionByUserId(userId);

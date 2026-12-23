@@ -4,8 +4,12 @@ import { Website } from '../data/models/Website.js';
 import { AuditRun } from '../data/models/AuditRun.js';
 import { RefreshToken } from '../data/models/RefreshToken.js';
 import { notFound, badRequest } from '../lib/httpError.js';
+import { requireDb } from '../middleware/ensureDb.js';
 
 export const adminRouter = Router();
+
+// Every route below touches MongoDB, so the connection is ensured per request.
+adminRouter.use(requireDb);
 
 adminRouter.get('/users', async (req, res, next) => {
   try {

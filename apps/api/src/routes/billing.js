@@ -11,8 +11,12 @@ import {
 import { mongoBillingStore } from '../services/billingStore.js';
 import { requireAuth } from '../middleware/auth.js';
 import { badRequest, forbidden } from '../lib/httpError.js';
+import { requireDb } from '../middleware/ensureDb.js';
 
 export const billingRouter = Router();
+
+// Every route below touches MongoDB, so the connection is ensured per request.
+billingRouter.use(requireDb);
 
 const provider = getBillingProvider();
 

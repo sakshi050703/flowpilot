@@ -7,7 +7,7 @@ on a second screen and say it in your own way.
 
 - Open https://flowpilot-web-theta.vercel.app in a fresh window and sign out if you are signed in.
 - Close other tabs so the recording is only the app.
-- Have the demo login ready: demo@flowpilot.dev / FlowPilotDemo123.
+- Have the reviewer login from the submission email ready.
 
 **1. What it is (about 20 seconds)**
 

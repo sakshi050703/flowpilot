@@ -8,10 +8,9 @@ report.
 Live app: https://flowpilot-web-theta.vercel.app
 Repo: https://github.com/sakshi050703/flowpilot
 
-Test account: demo@flowpilot.dev / FlowPilotDemo123. It is already on the Pro plan with one site
-audited, so you can look around without paying. The same account can see the admin panel. There is
-a second account, admin@flowpilot.dev / FlowPilotAdmin123, if you want to check the disable and
-enable buttons against a user that is not you.
+The app is seeded with a reviewer account on the Pro plan, with one site already audited, so
+there is something to look at without signing up. The login for it is sent with the submission
+email, not kept in this repo, because the repo is public.
 
 Payments are a mock gateway. The pay button does not take a card and nothing is charged.
 

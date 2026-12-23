@@ -6,6 +6,7 @@ schedule and scores it. Paid plans also get a short list of things to fix, writt
 report.
 
 Live app: https://flowpilot-web-theta.vercel.app
+Repo: https://github.com/sakshi050703/flowpilot
 
 Test account: demo@flowpilot.dev / FlowPilotDemo123. It is already on the Pro plan with one site
 audited, so you can look around without paying. The same account can see the admin panel. There is
@@ -60,7 +61,7 @@ due, queue it, process the queue in plan order. You can also press Run audit now
 You need Node 20 or newer and a MongoDB connection string (Atlas M0 or a local mongod).
 
 ```bash
-git clone <repo> flowpilot && cd flowpilot
+git clone https://github.com/sakshi050703/flowpilot.git && cd flowpilot
 cp .env.example .env
 npm install
 ```
